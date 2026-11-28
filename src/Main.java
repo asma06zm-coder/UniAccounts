@@ -88,7 +88,24 @@ public class Main {
         r1.add(group.createAccount("2026007", "Meryem Ali", "meryem@univ.dz"));
         System.out.println("Total accounts: " + r1.count());      // لازم 4
 
-        // سجل التدقيق
+        // اختبار 10: نمط State، دورة حياة الحساب
+        System.out.println("\n=== Test 10: State ===");
+        StudentAccount s = new StudentAccount.Builder("2025001", "Test State", "test@univ.dz").build();
+        System.out.println("Status: " + s.getStatus() + " | can login: " + s.canLogin());
+        s.activate();
+        System.out.println("Status: " + s.getStatus() + " | can login: " + s.canLogin());
+        s.suspend();
+        System.out.println("Status: " + s.getStatus() + " | can login: " + s.canLogin());
+        s.activate();
+        System.out.println("Status: " + s.getStatus() + " | can login: " + s.canLogin());
+        s.close();
+        System.out.println("Status: " + s.getStatus() + " | can login: " + s.canLogin());
+        try {
+            s.activate();   // من CLOSED ممنوع
+        } catch (IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+         // سجل التدقيق
         System.out.println("\n=== Audit log ===");
         AuditLogger.getInstance().getLogs().forEach(System.out::println);
    }

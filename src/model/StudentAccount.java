@@ -2,8 +2,8 @@ package model;
 
 import java.util.ArrayList;
 import java.util.List;
-
-
+import state.AccountState;
+import state.PendingState;
 // نمط Prototype: الصنف StudentAccount هو النموذج الأصلي الذي يمكن نسخه
 public class StudentAccount implements Cloneable {
 
@@ -15,6 +15,7 @@ public class StudentAccount implements Cloneable {
     private final String major;
     private final boolean scholarship;
     private List<String> courses;
+    private AccountState state = new PendingState();
 
 
     // المُنشئ خاص: لا يمكن إنشاء حساب إلا عن طريق Builder
@@ -42,6 +43,7 @@ public class StudentAccount implements Cloneable {
         private String major = null;
         private boolean scholarship = false;
         private List<String> courses = new ArrayList<>();
+        
 
         // الحقول الإجبارية: لا يمكن إنشاء حساب بدونها
         public Builder(String id, String fullName, String email) {
@@ -129,7 +131,8 @@ public class StudentAccount implements Cloneable {
        try {
            StudentAccount copy = (StudentAccount) super.clone();
            copy.courses = new ArrayList<>(this.courses);
-           return copy;
+           copy.state = new PendingState();
+           return copy;   
        } catch (CloneNotSupportedException e){
             throw new AssertionError(e);
        }
@@ -144,6 +147,14 @@ public class StudentAccount implements Cloneable {
     public void addCourse(String course) {
         courses.add(course);
     }
+        // ===== نمط State: الحساب يعطي الشغل للحالة الحالية =====
+    public AccountState getState() { return state; }
+    public void setState(AccountState state) { this.state = state; }
+    public String getStatus() { return state.getName(); }
+    public boolean canLogin() { return state.canLogin(); }
+    public void activate() { state.activate(this); }
+    public void suspend() { state.suspend(this); }
+    public void close() { state.close(this); }
 
     @Override
     public String toString() {
@@ -155,6 +166,7 @@ public class StudentAccount implements Cloneable {
                 ", level='" + level + '\'' +
                 ", major='" + major + '\'' +
                 ", scholarship=" + scholarship +
+                ", status=" + state.getName() +
                 ", courses=" + courses +
                 '}';
     }
