@@ -1,8 +1,12 @@
 import model.StudentAccount;
+import observer.AccountEventManager;
+import observer.AdminDashboard;
+import observer.AuditObserver;
+import observer.EmailNotifier;
 import prototype.AccountTemplate;
 import repository.AccountRepository;
 import repository.AuditLogger;
-
+import observer.*;
 public class Main {
     public static void main(String[] args) throws CloneNotSupportedException {
 
@@ -105,6 +109,27 @@ public class Main {
         } catch (IllegalStateException e) {
             System.out.println("Error: " + e.getMessage());
         }
+        // اختبار 11: نمط Observer، ثلاثة مراقبين يتلقون الأحداث
+        System.out.println("\n=== Test 11: Observer ===");
+        AccountEventManager events = new AccountEventManager();
+        AdminDashboard dashboard = new AdminDashboard();
+        events.subscribe(new AuditObserver());
+        events.subscribe(new EmailNotifier());
+        events.subscribe(dashboard);
+
+        StudentAccount o = new StudentAccount.Builder("2025002", "Nadia Ouali", "nadia@univ.dz").build();
+        events.notifyObservers(EventType.CREATED, o);
+
+        o.activate();
+        events.notifyObservers(EventType.ACTIVATED, o);
+
+        o.suspend();
+        events.notifyObservers(EventType.SUSPENDED, o);
+
+        o.close();
+        events.notifyObservers(EventType.CLOSED, o);
+
+        dashboard.print();
          // سجل التدقيق
         System.out.println("\n=== Audit log ===");
         AuditLogger.getInstance().getLogs().forEach(System.out::println);
