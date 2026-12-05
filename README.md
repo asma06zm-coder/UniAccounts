@@ -1,7 +1,10 @@
 # UniAccounts
 
 A small Java system that manages student accounts for a university.
-This is **Work 1** of the Design Patterns TP: the core of the system, built with 3 creational patterns.
+Design Patterns TP:
+
+- **Work 1:** the core of the system (creational patterns).
+- **Work 2:** behaviour and structure (behavioral and structural patterns).
 
 ## Requirements
 
@@ -10,17 +13,12 @@ This is **Work 1** of the Design Patterns TP: the core of the system, built with
 
 ## How to run
 
-**With VS Code:**
-
-1. Open the project folder `UniAccounts` in VS Code.
-2. Open `src/Main.java`.
-3. Click **Run** above `public static void main`.
-4. The results appear in the **Terminal**.
+**With VS Code:** open `src/Main.java` and click **Run** above `public static void main`.
 
 **With the terminal** (from the project root):
 
 ```
-javac -d bin src/model/*.java src/repository/*.java src/prototype/*.java src/Main.java
+javac -encoding UTF-8 -d bin -sourcepath src src/Main.java
 java -cp bin Main
 ```
 
@@ -29,42 +27,49 @@ java -cp bin Main
 ```
 UniAccounts/
  ├─ src/
- │   ├─ model/        StudentAccount.java
- │   ├─ repository/   AccountRepository.java, AuditLogger.java
- │   ├─ prototype/    AccountTemplate.java
+ │   ├─ model/        StudentAccount
+ │   ├─ repository/   AccountRepository, AuditLogger
+ │   ├─ prototype/    AccountTemplate
+ │   ├─ state/        account states
+ │   ├─ observer/     event manager and observers
+ │   ├─ strategy/     CSV and JSON export
+ │   ├─ adapter/      legacy system adapter
+ │   ├─ legacy/       old system (not modified)
+ │   ├─ composite/    university tree
+ │   ├─ decoretor/    extra services
+ │   ├─ facade/       UniAccountsFacade
  │   └─ Main.java
- ├─ docs/             UML diagram and documentation
- ├─ .gitignore
  └─ README.md
 ```
 
-## Design patterns used (Work 1)
+## Design patterns
 
-| Pattern       | Class                                              | Role                                                                                                                                   |
-| ------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **Builder**   | `StudentAccount.Builder` (nested class)            | Builds an account step by step. Required fields: id, fullName, email. Optional fields have default values. `build()` checks the rules. |
-| **Singleton** | `AccountRepository`                                | One single repository that stores all accounts. Refuses a duplicate id.                                                                |
-| **Singleton** | `AuditLogger`                                      | One single audit log that records all operations.                                                                                      |
-| **Prototype** | `StudentAccount` (`clone()`) and `AccountTemplate` | Creates new accounts by copying a ready template (deep copy of the courses list), then changes only the identity.                      |
+### Work 1: creational
+
+| Pattern | Classes | Role |
+|---|---|---|
+| Builder | `StudentAccount.Builder` | Builds an account step by step and validates it |
+| Singleton | `AccountRepository`, `AuditLogger` | One shared instance |
+| Prototype | `StudentAccount.clone()`, `AccountTemplate` | Creates accounts from a template |
+
+### Work 2: behavioral and structural
+
+| Pattern | Classes | Role |
+|---|---|---|
+| State | `AccountState` and its 4 states | Account life cycle: PENDING, ACTIVE, SUSPENDED, CLOSED |
+| Observer | `AccountEventManager`, `AccountObserver` | Audit, email and dashboard react to events |
+| Strategy | `ExportStrategy`, `CsvExport`, `JsonExport` | Changes the export format at run time |
+| Adapter | `LegacyAdapter`, `AccountSource` | Converts old records to `StudentAccount` |
+| Composite | `UniversityComponent`, `OrgUnit`, `StudentLeaf` | University tree and account count |
+| Decorator | `ServiceDecoretor` and services | Adds Internet, Library, Restaurant and their cost |
+| Facade | `UniAccountsFacade` | One simple interface to the system |
 
 ## Validation rules
 
 - `id`: not empty, unique in the repository
 - `fullName`: not empty
 - `email`: must contain `@`
-- `level`: one of `L1`, `L2`, `L3`, `M1`, `M2` (default `L1`)
-- Other fields are optional: `phone` (default `null`), `major`, `scholarship` (default `false`), `courses` (default empty list)
-
-## What `Main.java` tests
-
-1. Simple account (required fields only)
-2. Full account (all fields)
-3. Wrong email, wrong level, empty id (errors are shown)
-4. Clone of an account (Prototype, deep copy)
-5. Singleton: the repository is the same object everywhere
-6. Repository: duplicate id is refused
-7. Template for a whole group of students
-8. Audit log
+- `level`: `L1`, `L2`, `L3`, `M1`, `M2` (default `L1`)
 
 ## Authors
 
