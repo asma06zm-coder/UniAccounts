@@ -1,6 +1,6 @@
 package decorator;
 
-//نمط Decoretor: الاب المجرد لكل الخدمات, يحمل العنصر الذي يلفه 
+//نمط Decorator: الاب المجرد لكل الخدمات, يحمل العنصر الذي يلفه 
 public abstract class ServiceDecorator implements AccountService {
 
     protected final AccountService wrapped;
