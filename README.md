@@ -36,7 +36,7 @@ UniAccounts/
  │   ├─ adapter/      legacy system adapter
  │   ├─ legacy/       old system (not modified)
  │   ├─ composite/    university tree
- │   ├─ decoretor/    extra services
+ │   ├─ decorator/    extra services
  │   ├─ facade/       UniAccountsFacade
  │   └─ Main.java
  └─ README.md
@@ -61,7 +61,7 @@ UniAccounts/
 | Strategy | `ExportStrategy`, `CsvExport`, `JsonExport` | Changes the export format at run time |
 | Adapter | `LegacyAdapter`, `AccountSource` | Converts old records to `StudentAccount` |
 | Composite | `UniversityComponent`, `OrgUnit`, `StudentLeaf` | University tree and account count |
-| Decorator | `ServiceDecoretor` and services | Adds Internet, Library, Restaurant and their cost |
+| Decorator | `ServiceDecorator` and services | Adds Internet, Library, Restaurant and their cost |
 | Facade | `UniAccountsFacade` | One simple interface to the system |
 
 ## Validation rules
