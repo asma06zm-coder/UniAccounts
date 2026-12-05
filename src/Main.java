@@ -1,12 +1,18 @@
+import adapter.AccountSource;
+import adapter.LegacyAdapter;
+import composite.OrgUnit;
+import composite.StudentLeaf;
+import decoretor.*;
+import facade.UniAccountsFacade;
+import java.util.List;
+import legacy.LegacyStudentSystem;
 import model.StudentAccount;
-import observer.AccountEventManager;
-import observer.AdminDashboard;
-import observer.AuditObserver;
-import observer.EmailNotifier;
+import observer.*;
 import prototype.AccountTemplate;
 import repository.AccountRepository;
 import repository.AuditLogger;
-import observer.*;
+import strategy.*;
+
 public class Main {
     public static void main(String[] args) throws CloneNotSupportedException {
 
@@ -31,7 +37,8 @@ public class Main {
         // اختبار 3: بريد خاطئ (يجب أن يظهر خطأ)
         System.out.println("\n=== Test 3: wrong email ===");
         try {
-            new StudentAccount.Builder("2026003", "Leyla Bensalem", "leyla.univ.dz").build();
+            new StudentAccount.Builder("2026003", "Leyla Bensalem", "leyla.univ.dz")
+            .build();
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
@@ -94,7 +101,7 @@ public class Main {
 
         // اختبار 10: نمط State، دورة حياة الحساب
         System.out.println("\n=== Test 10: State ===");
-        StudentAccount s = new StudentAccount.Builder("2025001", "Test State", "test@univ.dz").build();
+        StudentAccount s = new StudentAccount.Builder("2026008", "Test State", "test@univ.dz").build();
         System.out.println("Status: " + s.getStatus() + " | can login: " + s.canLogin());
         s.activate();
         System.out.println("Status: " + s.getStatus() + " | can login: " + s.canLogin());
@@ -117,7 +124,7 @@ public class Main {
         events.subscribe(new EmailNotifier());
         events.subscribe(dashboard);
 
-        StudentAccount o = new StudentAccount.Builder("2025002", "Nadia Ouali", "nadia@univ.dz").build();
+        StudentAccount o = new StudentAccount.Builder("2026009", "Wala tir", "wala@univ.dz").build();
         events.notifyObservers(EventType.CREATED, o);
 
         o.activate();
@@ -130,7 +137,90 @@ public class Main {
         events.notifyObservers(EventType.CLOSED, o);
 
         dashboard.print();
-         // سجل التدقيق
+
+        // اختبار 12: نمط Strategy، تصدير بصيغتين
+        System.out.println("\n=== Test 12: Strategy ===");
+        List<StudentAccount> all = AccountRepository.getInstance().findAll();
+
+        AccountExporter exporter = new AccountExporter(new CsvExport());
+        System.out.println("--- CSV ---");
+        System.out.println(exporter.export(all));
+
+        exporter.setStrategy(new JsonExport());   // نبدلو الطريقة
+        System.out.println("--- JSON ---");
+        System.out.println(exporter.export(all));
+
+        // اختبار 13: نمط Adapter، استيراد الحسابات من النظام القديم
+        System.out.println("\n=== Test 13: Adapter ===");
+        AccountSource source = new LegacyAdapter(new LegacyStudentSystem());
+        int imported = 0, rejected = 0;
+        for (StudentAccount a : source.fetchAccounts()) {
+            try {
+                AccountRepository.getInstance().add(a);
+                imported++;
+            } catch (IllegalArgumentException e) {
+                rejected++;
+                System.out.println("Rejected: " + e.getMessage());
+            }
+        }
+        System.out.println("Imported: " + imported + " | Rejected: " + rejected);
+                 // اختبار 14: نمط Composite، شجرة الجامعة
+        System.out.println("\n=== Test 14: Composite ===");
+        List<StudentAccount> everyone = AccountRepository.getInstance().findAll();
+
+        OrgUnit univ = new OrgUnit("University", "UniAccounts University");
+        OrgUnit faculty = new OrgUnit("Faculty", "Sciences");
+        OrgUnit dept = new OrgUnit("Department", "Informatique");
+        OrgUnit groupA = new OrgUnit("Group", "Group A");
+        OrgUnit groupB = new OrgUnit("Group", "Group B");
+
+        // نوزعو الحسابات على فوجين
+        for (int i = 0; i < everyone.size(); i++) {
+            if (i < everyone.size() / 2) {
+                groupA.add(new StudentLeaf(everyone.get(i)));
+            } else {
+                groupB.add(new StudentLeaf(everyone.get(i)));
+            }
+        }
+
+        dept.add(groupA);
+        dept.add(groupB);
+        faculty.add(dept);
+        univ.add(faculty);
+
+        univ.print("");
+        System.out.println("University total: " + univ.countAccounts());
+        System.out.println("Group A total: " + groupA.countAccounts());
+
+        // اختبار 15: نمط Decorator، خدمات إضافية بتوليفات مختلفة
+        System.out.println("\n=== Test 15: Decorator ===");
+        StudentAccount student = new StudentAccount.Builder("2026010", "Hana Ali", "hana@univ.dz").build();
+
+        // طالب أول: المكتبة فقط
+        AccountService svc1 = new LibraryService(new BasicAccountService(student));
+        System.out.println(svc1.getDescription() + " | cost: " + svc1.getMonthlyCost() + " DA");
+
+        // طالب ثاني: الإنترنت والمطعم والمكتبة
+        AccountService svc2 = new LibraryService(
+                new RestaurantService(
+                        new InternetService(
+                              new BasicAccountService(student))));
+        System.out.println(svc2.getDescription() + " | cost: " + svc2.getMonthlyCost() + " DA");
+
+        // اختبار 16: نمط Facade، واجهة بسيطة للنظام كله
+        System.out.println("\n=== Test 16: Facade ===");
+        UniAccountsFacade uni = new UniAccountsFacade();
+        uni.enroll("2026011", "Imad ZM", "imad@univ.dz", "L2");
+        uni.enroll("2026012", "Mohammed ZM", "mohd@univ.dz", "L1");
+        uni.activate("2026011");
+        uni.suspend("2026011");
+        uni.close("2026012");
+        System.out.println("Total accounts: " + uni.countAccounts());
+        uni.showDashboard();
+        System.out.println(uni.export("csv"));
+
+
+        // سجل التدقيق
         System.out.println("\n=== Audit log ===");
         AuditLogger.getInstance().getLogs().forEach(System.out::println);
    }
