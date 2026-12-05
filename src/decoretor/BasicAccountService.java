@@ -13,7 +13,7 @@ public class BasicAccountService implements AccountService {
 
     @Override 
     public String getDescription() {
-        return "Accunt " + account.getId() + " (" + account.getFullName() + ")";
+        return "Account " + account.getId() + " (" + account.getFullName() + ")";
     }
 
     @Override 

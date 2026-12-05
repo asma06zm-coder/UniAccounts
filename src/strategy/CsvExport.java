@@ -9,7 +9,7 @@ public class CsvExport implements ExportStrategy {
     @Override 
     public String export(List<StudentAccount> accounts) {
         StringBuilder sb = new StringBuilder();
-        sb.append("id,name,level,statusّ\n"); //سطر العناوين 
+         sb.append("id,name,level,status\n"); //سطر العناوين 
         for (StudentAccount a : accounts) {
             sb.append(a.getId()).append(",")
               .append(a.getFullName()).append(",")

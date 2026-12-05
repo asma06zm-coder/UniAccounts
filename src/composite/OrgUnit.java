@@ -31,7 +31,7 @@ public class OrgUnit implements UniversityComponent {
     }
     @Override 
     public void print(String indent) {
-        System.out.println(indent + type + ": " + name + " [" + " accounts]");
+        System.out.println(indent + type + ": " + name + " [" + countAccounts() + " accounts]");
         for (UniversityComponent c : children) {
             c.print(indent + "   ");
         }
