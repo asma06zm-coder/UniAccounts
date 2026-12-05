@@ -1,4 +1,4 @@
-package decoretor;
+package decorator;
 
 //نمط Decorator: الواجهة المشتركة للحساب الاساسي والخدمات
 public interface AccountService {

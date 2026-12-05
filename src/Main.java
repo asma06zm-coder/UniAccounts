@@ -1,7 +1,7 @@
 import adapter.AccountSource;
 import adapter.LegacyAdapter;
 import composite.*;
-import decoretor.*;
+import decorator.*;
 import facade.UniAccountsFacade;
 import java.util.List;
 import legacy.LegacyStudentSystem;

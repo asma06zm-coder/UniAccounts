@@ -1,7 +1,7 @@
-package decoretor;
+package decorator;
 
 //نمط Decorator: خدمة المكتبة
-public class LibraryService extends ServiceDecoretor {
+public class LibraryService extends ServiceDecorator {
      
    public LibraryService(AccountService wrapped) {
        super(wrapped);

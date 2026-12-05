@@ -1,11 +1,11 @@
-package decoretor;
+package decorator;
 
 //نمط Decoretor: الاب المجرد لكل الخدمات, يحمل العنصر الذي يلفه 
-public abstract class ServiceDecoretor implements AccountService {
+public abstract class ServiceDecorator implements AccountService {
 
     protected final AccountService wrapped;
 
-    public ServiceDecoretor(AccountService wrapped) {
+    public ServiceDecorator(AccountService wrapped) {
         this.wrapped = wrapped;
     }
 

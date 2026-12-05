@@ -1,4 +1,4 @@
-package decoretor;
+package decorator;
 
 import model.StudentAccount;
 

@@ -1,7 +1,7 @@
-package decoretor;
+package decorator;
 
 //نمط Decorator: خدمة المطعم 
-public class RestaurantService extends ServiceDecoretor {
+public class RestaurantService extends ServiceDecorator {
 
     public RestaurantService(AccountService wrapped) {
         super(wrapped);

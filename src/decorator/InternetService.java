@@ -1,6 +1,6 @@
-package decoretor;
+package decorator;
 
-public class InternetService extends ServiceDecoretor {
+public class InternetService extends ServiceDecorator {
 
     public InternetService(AccountService wrapped) {
         super(wrapped);
